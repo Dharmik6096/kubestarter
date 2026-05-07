@@ -1,0 +1,14 @@
+kind: Pod
+apiVersion: v1
+metadata:
+  name: init-test
+spec:
+  initContainers:
+  - name: init-container  
+    image: busybox:latest
+    command: ["sh","-c","echo 'First, I am create a Init Container ......'; sleep 10"]
+
+  containers:
+  - name: main-container
+    image: busybox:latest
+    command: ["sh","-c","echo 'Second, After the init container...'; sleep 3600"]

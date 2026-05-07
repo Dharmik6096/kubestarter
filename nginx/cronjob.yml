@@ -1,0 +1,40 @@
+kind: CronJob
+apiVersion: batch/v1
+metadata:
+  name: backup
+  namespace: nginx
+spec:
+  schedule: "*/2 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: nginx
+        spec: 
+          containers:
+            - name: backup
+              image: busybox:latest
+              command:
+                - sh
+                - -c
+                - >
+                  echo "Backup Started";
+                  cp -r /demo-data/. /backups/ &&
+                  echo "Backup Completed";
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /demo-data  
+                - name: backup-volume
+                  mountPath: /backups   
+          restartPolicy: OnFailure
+          volumes: # Sibling to containers
+            - name: data-volume
+              hostPath:
+                path: /demo-volume
+                type: DirectoryOrCreate
+            - name: backup-volume
+              hostPath:
+                path: /backups
+                type: DirectoryOrCreate
+

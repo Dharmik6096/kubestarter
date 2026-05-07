@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Pod             
+metadata:
+  name: sidecar-test  
+spec:
+  containers:
+  - name: main-container
+    image: busybox:latest
+    command: ["sh","-c","while true; do echo 'Hello Dosto .....!' >> /apache-helm/app.log; sleep 10; done"]
+    volumeMounts:
+    - name: shared-log
+      mountPath: /apache-helm
+
+  - name: sidecar-container
+    image: busybox:latest 
+    command: ["sh","-c","while true; do cat /apache-helm/app.log; sleep 15; done"}
+    volumeMounts:
+    - name: shared-log
+      mountPath: /apache-helm
+
+  volumes:
+  - name: shared-log
+    emptyDir: {}
